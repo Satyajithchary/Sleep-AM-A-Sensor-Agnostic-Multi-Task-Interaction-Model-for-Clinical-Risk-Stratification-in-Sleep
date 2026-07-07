@@ -1,7 +1,7 @@
 """
 The Sleep-AM architecture and its training objectives.
 
-Mirrors the paper's Fig. 1: per-hub 1D-ResNet encoders (A/B) produce a unified
+Per-hub 1D-ResNet encoders (A/B) produce a unified
 token grid, a weight-shared Perceiver-style latent buffer performs N
 cross-attention + self-attention passes over it (C), and four task heads read
 off the pooled latent state (D). `multitask_loss` implements Eq. 5 (the
