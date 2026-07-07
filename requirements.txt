@@ -1,0 +1,19 @@
+# Core (required for --smoke and the full pipeline)
+torch>=2.0
+numpy>=1.24
+pandas>=2.0
+
+# Real-data cohorts (EDF-backed: Stanford HSP, SHHS, MESA, MrOS)
+mne>=1.5
+
+# Dreem headband cohort (.h5 recordings)
+h5py>=3.9
+
+# Survival concordance (fast C-index path; a pure-numpy fallback is used if absent)
+scikit-survival>=0.22
+
+# Figures (Fig. 2-5, Kaplan-Meier, ablation/forest plots)
+matplotlib>=3.7
+
+# Optional, foundation_probe.py only (SleepFM backbone reconstruction)
+# yacs>=0.1.8
