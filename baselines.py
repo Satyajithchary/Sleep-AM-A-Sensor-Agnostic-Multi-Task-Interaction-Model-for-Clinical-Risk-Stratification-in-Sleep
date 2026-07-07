@@ -25,8 +25,8 @@ the comparison isolates the effect of the temporal backbone.
 
 Usage (after Stage-2 of the main model, same cache):
   python baselines.py \
-      --base /media/data2/Sparse_SleepFM \
-      --cache_dir /dev/shm/so1_cache \
+      --base /path/to/Sparse_SleepFM \
+      --cache_dir /path/to/so1_cache \
       --num_workers 8 --batch_size 64 --fine_epochs 15 \
       --out_dir runs/baselines --models mean,linear,mlp,cnn,lstm,resnet,transformer
 
@@ -262,7 +262,7 @@ def print_table(results):
 # --------------------------------------------------------------------------- #
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Sleep-AM baselines")
-    ap.add_argument("--base", default="/media/data2/Sparse_SleepFM")
+    ap.add_argument("--base", default="/path/to/Sparse_SleepFM")
     ap.add_argument("--cache_dir", default=None)
     ap.add_argument("--out_dir", default="runs/baselines")
     ap.add_argument("--models", default="mean,linear,mlp,cnn,lstm,resnet,transformer")
