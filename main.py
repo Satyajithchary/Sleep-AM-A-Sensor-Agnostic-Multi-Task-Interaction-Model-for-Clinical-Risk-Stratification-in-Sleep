@@ -42,7 +42,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Sleep-AM multi-dataset pipeline")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--inspect", action="store_true", help="scan folders and exit")
-    ap.add_argument("--base", default="/media/data2/Sparse_SleepFM")
+    ap.add_argument("--base", default="/path/to/Sparse_SleepFM")
     ap.add_argument("--stanford_psg", default=None)
     ap.add_argument("--stanford_omop", default=None)
     ap.add_argument("--dreem", default=None)
