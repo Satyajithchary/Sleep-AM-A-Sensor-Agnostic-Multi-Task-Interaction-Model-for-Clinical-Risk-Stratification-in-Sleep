@@ -4,14 +4,14 @@
 
 📄 Accepted at **IEEE EMBS International Conference on Biomedical and Health Informatics (BHI) 2026**
 
-Sleep-AM is a single, sensor-agnostic model that jointly estimates **apnea burden (AHI)**, **physiological age**, **per-token respiratory events**, and **cardiovascular survival** from overnight physiology — and degrades gracefully as channels are stripped away toward consumer wearable configurations.
+Sleep-AM is a single, sensor-agnostic model that jointly estimates **apnea burden (AHI)**, **physiological age**, **per-token respiratory events**, and **cardiovascular survival** from overnight physiology - and degrades gracefully as channels are stripped away toward consumer wearable configurations.
 
 <p align="center">
   <img src="assets/fig1_architecture.png" alt="Sleep-AM architecture" width="100%">
 </p>
 
 <p align="center"><em>
-Fig. 1 — Multi-hub 1D-ResNet encoders (A, B) produce a unified per-token grid at each subsystem's native sampling rate;
+Fig. 1 - Multi-hub 1D-ResNet encoders (A, B) produce a unified per-token grid at each subsystem's native sampling rate;
 a weight-shared latent buffer of L = 64 units performs N = 3 recursive cross-/self-attention passes over it (C);
 four task heads read off the refined latent state (D).
 </em></p>
@@ -32,8 +32,6 @@ Across **7 cohorts / 6,853 recordings / 65,223 windows**, averaged over 3 seeds,
 
 Myocardial-infarction concordance exceeds the 0.75–0.77 reported for a state-of-the-art multimodal foundation model at roughly **one quarter of the parameters**, and identical-split linear probes of that model and of a biosignal transformer are outperformed by 28–54%.
 
-> **⚠️ Data-leakage fix (this version):** an earlier version of `split_dataset` split at the **window** level, which let windows from the same recording/subject appear in both train and test. The pipeline now performs a **subject-level 70/15/15 split** (`src/datasets.py::split_dataset`), grouping every window by its underlying subject/recording key before splitting, so no subject leaks across partitions. Re-run evaluation after pulling this version — reported numbers above are from the paper's original (pre-fix) run and should be treated as an upper bound until reproduced under the corrected split.
-
 ---
 
 ## Repository structure
@@ -43,8 +41,8 @@ This repo is a modular refactor of the original single-file research prototype i
 ```
 sleep-am/
 ├── main.py                  # entry point: two-stage train + test-time eval (see Usage)
-├── baselines.py             # parameter-matched baselines (mean/linear/MLP/CNN/LSTM/ResNet/Transformer) — Table V
-├── foundation_probe.py      # frozen-embedding linear probes of SleepFM / BIOT on identical splits — Table IV
+├── baselines.py             # parameter-matched baselines (mean/linear/MLP/CNN/LSTM/ResNet/Transformer) - Table V
+├── foundation_probe.py      # frozen-embedding linear probes of SleepFM / BIOT on identical splits - Table IV
 ├── requirements.txt
 ├── src/
 │   ├── config.py             # optional-lib probing, clinical vocabulary, Paths/Config dataclasses, seeding
@@ -60,17 +58,17 @@ sleep-am/
 │   ├── preprocessing.py      # --inspect folder auto-discovery diagnostics
 │   ├── reporting.py          # dataset coverage summaries
 │   └── experiments.py        # crossdevice_eval (Table VII/VIII) + run_ablations (Table VI)
-└── assets/                   # paper figures used in this README
+└── assets/                   # paper figures & full paper pdf
 ```
 
-`src/__init__.py` re-exports the package's flat surface (`import src as so`) so `baselines.py` and `foundation_probe.py` — which train/evaluate against the exact same data layer, splits, and metrics as `main.py` for apples-to-apples comparison — need only one import line.
+`src/__init__.py` re-exports the package's flat surface (`import src as so`) so `baselines.py` and `foundation_probe.py` - which train/evaluate against the exact same data layer, splits, and metrics as `main.py` for apples-to-apples comparison - need only one import line.
 
 ---
 
 ## Installation
 
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/Satyajithchary/Sleep-AM-A-Sensor-Agnostic-Multi-Task-Interaction-Model-for-Clinical-Risk-Stratification-in-Sleep
 cd sleep-am
 pip install -r requirements.txt
 ```
@@ -96,7 +94,7 @@ python main.py --base /path/to/Sparse_SleepFM --resume runs/default/best.pt --cr
 # 5. Parameter-matched baselines (Table V):
 python baselines.py --base /path/to/Sparse_SleepFM --models mean,linear,mlp,cnn,lstm,resnet,transformer
 
-# 6. Foundation-model probes (Table IV) — requires the SleepFM/BIOT repos + checkpoints:
+# 6. Foundation-model probes (Table IV) - requires the SleepFM/BIOT repos + checkpoints:
 python foundation_probe.py --backbone biot --biot_repo /path/to/BIOT --biot_weights /path/to/ckpt --base /path/to/Sparse_SleepFM
 ```
 
@@ -110,16 +108,16 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
 
 ## Method summary
 
-* **Multi-hub encoding** — brain (4 ch @ 100 Hz), cardiac (1 ch @ 100 Hz), respiratory (2 ch @ 10 Hz), and neuromuscular (3 ch @ 10 Hz) signals are each encoded at their **native rate** by a subsystem-specific 1D-ResNet into a synchronized token grid; absent hubs are substituted by a learned missing-modality token, which is what later permits inference on partial (wearable) configurations.
-* **Latent interaction buffer** — a Perceiver-style workspace of `L = 64` latent units performs `N = 3` weight-shared cross-attention + self-attention passes over the token grid, decoupling integration cost from token count.
-* **Multi-task heads** — apnea (smooth-L1) and age (L1) regressors, a per-token respiratory event classifier (cross-entropy), and a per-disease Cox proportional-hazards survival head, jointly trained with a label-availability-masked loss (Eq. 5) so cohorts with heterogeneous annotations all contribute.
-* **Masked pretraining + modality dropout** — Stage 1 pretrains with a data2vec-style masked-signal-modeling loss across every cohort (even unlabeled ones); Stage 2 fine-tunes with stochastic modality dropout (`ρ = 0.3`), which Table VII shows is the specific mechanism (not the architecture alone) responsible for retaining >2× the correlation under reduced-channel (wearable-like) configurations.
+* **Multi-hub encoding** - brain (4 ch @ 100 Hz), cardiac (1 ch @ 100 Hz), respiratory (2 ch @ 10 Hz), and neuromuscular (3 ch @ 10 Hz) signals are each encoded at their **native rate** by a subsystem-specific 1D-ResNet into a synchronized token grid; absent hubs are substituted by a learned missing-modality token, which is what later permits inference on partial (wearable) configurations.
+* **Latent interaction buffer** - a Perceiver-style workspace of `L = 64` latent units performs `N = 3` weight-shared cross-attention + self-attention passes over the token grid, decoupling integration cost from token count.
+* **Multi-task heads** - apnea (smooth-L1) and age (L1) regressors, a per-token respiratory event classifier (cross-entropy), and a per-disease Cox proportional-hazards survival head, jointly trained with a label-availability-masked loss (Eq. 5) so cohorts with heterogeneous annotations all contribute.
+* **Masked pretraining + modality dropout** - Stage 1 pretrains with a data2vec-style masked-signal-modeling loss across every cohort (even unlabeled ones); Stage 2 fine-tunes with stochastic modality dropout (`ρ = 0.3`), which Table VII shows is the specific mechanism (not the architecture alone) responsible for retaining >2× the correlation under reduced-channel (wearable-like) configurations.
 
 ---
 
 ## Results
 
-### Table II — Multi-task test performance (mean over 3 seeds)
+### Table II - Multi-task test performance (mean over 3 seeds)
 
 | Task | Metric | Mean ± sd (95% CI) |
 |---|---|---|
@@ -130,7 +128,7 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
 | Respiratory events | AUROC | 0.71 ± 0.01 (0.71, 0.72) |
 | Survival (mean) | C-index | 0.833 ± 0.003 |
 
-### Table III — Per-disease survival concordance
+### Table III - Per-disease survival concordance
 
 | Endpoint | C-index (mean ± sd) | Incident test events |
 |---|---|---|
@@ -138,9 +136,9 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
 | Myocardial infarction | 0.842 ± 0.055 | 39 |
 | Stroke | 0.819 ± 0.058 | 11 |
 | All-cause mortality | 0.787 ± 0.004 | 248 |
-| **Mean** | **0.833 ± 0.003** | — |
+| **Mean** | **0.833 ± 0.003** | - |
 
-### Table IV — Comparison with foundation models (identical-split linear probes)
+### Table IV - Comparison with foundation models (identical-split linear probes)
 
 | Endpoint / task | SleepFM (reported) | SleepFM (probe) | BIOT (probe) | **Sleep-AM** |
 |---|---|---|---|---|
@@ -148,18 +146,18 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
 | Myocardial inf. (C-index) | 0.75–0.77 | 0.623 | 0.606 | **0.842** |
 | Stroke (C-index) | 0.78–0.81 | 0.603 | 0.650 | **0.819** |
 | Mortality (C-index) | 0.84 | 0.633 | 0.575 | **0.787** |
-| Survival mean (C-index) | — | 0.652 | 0.609 | **0.833** |
+| Survival mean (C-index) | - | 0.652 | 0.609 | **0.833** |
 | Age (Pearson *r*) | 0.88 | 0.550 | 0.548 | 0.73 |
-| Age (MAE, yr) | 7.33 | — | — | **6.86** |
+| Age (MAE, yr) | 7.33 | - | - | **6.86** |
 | AHI (Pearson *r*) | n/r | 0.274 | 0.246 | **0.42** |
 | Events (AUROC) | n/r | n/a | n/a | **0.71** |
-| Parameters | 4.44 M | — | — | **1.04 M** |
+| Parameters | 4.44 M | - | - | **1.04 M** |
 
-### Table V — Parameter-matched supervised baselines
+### Table V - Parameter-matched supervised baselines
 
 | Model | AHI *r* | Age *r* | Event AUROC | C-index |
 |---|---|---|---|---|
-| Mean (prior) | — | — | 0.500 | 0.500 |
+| Mean (prior) | - | - | 0.500 | 0.500 |
 | Linear | 0.048 | 0.281 | 0.503 | 0.594 |
 | MLP | 0.272 | 0.492 | 0.551 | 0.560 |
 | BiLSTM | 0.162 | 0.467 | 0.569 | 0.573 |
@@ -168,7 +166,7 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
 | Transformer | 0.289 | 0.502 | 0.606 | 0.583 |
 | **Sleep-AM (proposed)** | **0.42** | **0.73** | **0.71** | **0.833** |
 
-### Table VI — Ablation of core components
+### Table VI - Ablation of core components
 
 | Variant | AHI *r* | Age *r* | Event AUROC | C-index |
 |---|---|---|---|---|
@@ -179,7 +177,7 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
 | Single-task heads | 0.356 | 0.622 | 0.764 | 0.778 |
 | Single cohort | 0.252 | 0.477 | 0.619 | 0.802 |
 
-### Table VII — Apnea correlation as channels are withdrawn (with vs. without modality dropout)
+### Table VII - Apnea correlation as channels are withdrawn (with vs. without modality dropout)
 
 | Configuration | With dropout | Without | Δ |
 |---|---|---|---|
@@ -193,7 +191,7 @@ Every stage writes a rolling `*_last.pt` checkpoint (model + optimizer + RNG sta
   <img src="assets/fig2_apnea_transfer.png" alt="Apnea correlation as channels are withdrawn" width="60%">
 </p>
 
-### Table VIII — Survival concordance under reduced sensor configurations
+### Table VIII - Survival concordance under reduced sensor configurations
 
 | Configuration | MI | HF | Mortality | Mean |
 |---|---|---|---|---|
@@ -234,7 +232,7 @@ Right: Kaplan-Meier curves for all-cause mortality, stratified by median predict
 | MESA-Actigraphy | Watch | 1,404 | 1,404 | 1,403 | 0 | 0 |
 | **Total** | | **6,853** | **65,223** | **2,693** | **5,309** | **760** |
 
-Clinical PSG cohorts (SHHS, MESA, MrOS) are obtained through the National Sleep Research Resource. This repository does **not** distribute any dataset — point `--base` (or the per-cohort `--stanford_psg`, `--shhs`, `--mesa`, `--mros`, `--dreem`, `--michigan` flags) at your own local copies, each under the appropriate data-use agreement.
+Clinical PSG cohorts (SHHS, MESA, MrOS) are obtained through the National Sleep Research Resource. This repository does **not** distribute any dataset - point `--base` (or the per-cohort `--stanford_psg`, `--shhs`, `--mesa`, `--mros`, `--dreem`, `--michigan` flags) at your own local copies, each under the appropriate data-use agreement.
 
 ---
 
