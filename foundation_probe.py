@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-foundation_probe.py — head-to-head comparison of external sleep/biosignal
+foundation_probe.py - head-to-head comparison of external sleep/biosignal
 foundation models (SleepFM, BIOT) against Sleep-AM on the SAME test cohort.
 
-Method (the honest, reviewer-standard protocol): a frozen pretrained backbone is
-used only as a feature extractor. We pass every window of your existing splits
-through the backbone, obtain one embedding per window, fit a LIGHT probe on the
-TRAIN split (Ridge for AHI and age, a PCA + Cox model per disease for survival),
+Method: a frozen pretrained backbone is used only as a feature extractor. 
+We pass every window of the existing splits through the backbone, obtain 
+one embedding per window, fit a LIGHT probe on the TRAIN split 
+(Ridge for AHI and age, a PCA + Cox model per disease for survival),
 and evaluate on the TEST split with the SAME metrics and the SAME 1000x bootstrap
 as src.evaluate. This isolates representation quality and never claims to
 retrain the backbone.
@@ -17,9 +17,9 @@ way to benchmark a foundation model and avoids an unfair end-to-end mismatch.
 
 Event AUROC is intentionally reported as not-applicable for these backbones: they
 emit a window/patient embedding, not per-token respiratory-event logits, which is
-exactly the task gap your paper highlights.
+exactly the task gap paper highlights.
 
-IMPORTANT — faithful preprocessing is on you to verify:
+IMPORTANT - faithful preprocessing is on you to verify:
   * A wrong channel map / sampling rate silently UNDERSELLS the backbone, which is
     worse than omitting it. Confirm the adapter assumptions below against each repo
     before trusting the numbers.
@@ -30,16 +30,16 @@ Usage:
   # validate the whole pipeline offline with a random backbone (no weights needed):
   python foundation_probe.py --smoke
 
-  # BIOT (public checkpoints), on your cache:
+  # BIOT (public checkpoints), on cache:
   python foundation_probe.py --backbone biot \
       --biot_repo /path/to/BIOT --biot_weights /path/to/biot_pretrained.ckpt \
-      --base /media/data2/Sparse_SleepFM --cache_dir /dev/shm/so1_cache \
+      --base /path/to/Sparse_SleepFM --cache_dir /path/to/so1_cache \
       --num_workers 8 --batch_size 64 --out_dir runs/probe_biot
 
-  # SleepFM (verify the load call against the repo first — see sleepfm_build):
+  # SleepFM (verify the load call against the repo first - see sleepfm_build):
   python foundation_probe.py --backbone sleepfm \
       --sleepfm_repo /path/to/sleepfm-clinical --sleepfm_weights /path/to/ckpt.pt \
-      --base /media/data2/Sparse_SleepFM --cache_dir /dev/shm/so1_cache \
+      --base /path/to/Sparse_SleepFM --cache_dir /path/to/so1_cache \
       --out_dir runs/probe_sleepfm
 
 Outputs runs/<out>/probe_metrics.json with AHI r, age r, per-disease C-index and
@@ -144,7 +144,7 @@ class SleepFMBackbone(Backbone):
     @torch.no_grad()
     def embed(self, batch, device):
         x = adapt_to_sleepfm(batch, self.cfg, device)
-        # Our reconstructed model returns [B, D] directly
+        #  reconstructed model returns [B, D] directly
         emb = self.model(x)
         return emb
 
@@ -276,7 +276,7 @@ def _resample_lastdim(x, new_len):
     return y.reshape(*B, new_len)
 
 def adapt_to_sleepfm(batch, cfg, device):
-    """Our hub tensors [B,C,T,S] -> SleepFM modality dict at 128 Hz."""
+    """ hub tensors [B,C,T,S] -> SleepFM modality dict at 128 Hz."""
     sig = batch["signals"]
     mod_map = {"brain": "brain", "cardiac": "cardiac", "respiratory": "respiratory"}
     out = {}
@@ -300,7 +300,7 @@ def adapt_to_sleepfm(batch, cfg, device):
 
 
 def adapt_to_biot(batch, cfg, device, n_channels, fs, secs):
-    """Our hub tensors -> BIOT (B, n_channels, fs*secs) at `fs` Hz.
+    """ hub tensors -> BIOT (B, n_channels, fs*secs) at `fs` Hz.
     Stacks brain+cardiac+respiratory channels, resamples to `fs`, crops/pads to
     `secs` seconds and to `n_channels` channels."""
     sig = batch["signals"]
@@ -384,7 +384,7 @@ def _cox_probe(Etr, Ete, lab_tr, lab_te, d, boot, min_ev):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Frozen-backbone probe vs Sleep-AM")
     ap.add_argument("--backbone", choices=["random", "sleepfm", "biot"], default="random")
-    ap.add_argument("--base", default="/media/data2/Sparse_SleepFM")
+    ap.add_argument("--base", default="/path/to/Sparse_SleepFM")
     ap.add_argument("--cache_dir", default=None)
     ap.add_argument("--out_dir", default="runs/probe")
     ap.add_argument("--batch_size", type=int, default=64)
