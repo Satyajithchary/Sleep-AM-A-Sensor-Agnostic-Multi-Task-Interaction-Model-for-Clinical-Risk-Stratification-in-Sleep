@@ -1,5 +1,5 @@
 """
-Paper figure generation: Kaplan-Meier survival curves (Fig. 5), the
+Figure generation: Kaplan-Meier survival curves (Fig. 5), the
 reduced-configuration apnea-transfer plot (Fig. 2), and the per-disease
 concordance forest plot (Fig. 4). Each is a no-op if matplotlib isn't
 installed, so the rest of the pipeline never depends on it.
